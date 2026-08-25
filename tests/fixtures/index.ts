@@ -1,7 +1,7 @@
 import { vi } from "vitest";
 
 import "./context";
-import "./config";
+import "./io";
 import "./octokit";
 
 import "./payload";

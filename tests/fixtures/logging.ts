@@ -1,13 +1,31 @@
 import * as core from "@actions/core";
 import * as github from "@actions/github";
 import { afterEach, beforeEach, expect, vi } from "vitest";
-import { octokit } from "./octokit";
+import { octokit, octokitRest } from "./octokit";
 import { payload } from "./payload";
+
+const levels = ["error", "warning", "info", "notice", "debug"] as const;
+type MessageLevel = (typeof levels)[number];
 
 export type Message = {
   content: string;
-  level: "error" | "warning" | "info" | "notice" | "debug";
+  level: MessageLevel;
   shouldComment?: boolean;
+};
+
+const levelToFunction = (level: MessageLevel) => {
+  switch (level) {
+    case "error":
+      return core.setFailed;
+    case "warning":
+      return core.warning;
+    case "info":
+      return core.info;
+    case "notice":
+      return core.notice;
+    case "debug":
+      return core.debug;
+  }
 };
 
 export let messages: Message[] = [];
@@ -30,7 +48,7 @@ beforeEach(({ annotate }) => {
   vi.spyOn(core, "debug").mockImplementation((message) =>
     annotate(`DBG: ${message}`, "debug"),
   );
-  vi.spyOn(octokit.rest.issues, "createComment").mockImplementation((params) =>
+  vi.spyOn(octokitRest.issues, "createComment").mockImplementation((params) =>
     annotate(
       `COMMENT on ${params?.owner}/${params?.repo}#${params?.issue_number}: ${params?.body}`,
     ),
@@ -38,32 +56,23 @@ beforeEach(({ annotate }) => {
 });
 
 afterEach(() => {
-  const levelsCount: Record<string, number> = {};
+  const levelsCount = new Map(levels.map((l) => [l, 0]));
   let commentCount = 0;
   for (const message of messages) {
-    const callCount = (levelsCount[message.level] =
-      (levelsCount[message.level] ?? 0) + 1);
-    const loggingFunction = (function () {
-      switch (message.level) {
-        case "error":
-          return vi.mocked(core.setFailed);
-        case "warning":
-          return vi.mocked(core.warning);
-        case "info":
-          return vi.mocked(core.info);
-        case "notice":
-          return vi.mocked(core.notice);
-        case "debug":
-          return vi.mocked(core.debug);
-      }
+    const callCount = (function () {
+      const level = (levelsCount.get(message.level) ?? 0) + 1;
+      levelsCount.set(message.level, level);
+      return level;
     })();
-
     const argument =
       message.level === "error" ? new Error(message.content) : message.content;
-    expect(loggingFunction).toHaveBeenNthCalledWith(callCount, argument);
+    expect(levelToFunction(message.level)).toHaveBeenNthCalledWith(
+      callCount,
+      argument,
+    );
 
     if (message.shouldComment) {
-      expect(octokit.rest.issues.createComment).toHaveBeenNthCalledWith(
+      expect(octokitRest.issues.createComment).toHaveBeenNthCalledWith(
         ++commentCount,
         {
           owner: github.context.repo.owner,
@@ -74,4 +83,10 @@ afterEach(() => {
       );
     }
   }
+
+  for (const [level, count] of levelsCount.entries()) {
+    expect(levelToFunction(level)).toHaveBeenCalledTimes(count);
+  }
+
+  expect(octokitRest.issues.createComment).toHaveBeenCalledTimes(commentCount);
 });

@@ -2,6 +2,10 @@ import * as core from "@actions/core";
 import * as github from "@actions/github";
 import { Context } from "./context.js";
 
+function setSkipped() {
+  core.setOutput("operation", "skipped");
+}
+
 export async function shouldRun(context: Context) {
   const pullRequest = context.event.pull_request;
   // If pull request is closed and the current action isn't merging the pull request, then do nothing.
@@ -10,6 +14,7 @@ export async function shouldRun(context: Context) {
     !(context.event.action === "closed" && context.event.pull_request.merged)
   ) {
     core.info("Pull request is closed. Nothing to do.");
+    setSkipped();
     return false;
   } else if (
     !pullRequest.labels.some(
@@ -17,6 +22,7 @@ export async function shouldRun(context: Context) {
     )
   ) {
     core.info("Pull request is not a release request. Nothing to do.");
+    setSkipped();
     return false;
   } else if (
     pullRequest.author_association !== "OWNER" &&
