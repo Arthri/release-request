@@ -1,7 +1,8 @@
 import * as core from "@actions/core";
 import * as github from "@actions/github";
 import { getContext } from "./context.js";
-import { getDraftReleaseID, extract, shouldRun } from "./steps.js";
+import { extract, shouldRun, createOrReplaceDraft } from "./steps.js";
+import { setUpdated } from "./operation.js";
 
 export async function run() {
   try {
@@ -17,33 +18,9 @@ export async function run() {
     }
 
     const releaseInformation = await extract(context);
-    const draftID = await getDraftReleaseID(context, releaseInformation);
-    const commonParams = {
-      owner: github.context.repo.owner,
-      repo: github.context.repo.repo,
-      tag_name: releaseInformation.tag,
-      target_commitish: context.event.pull_request.base.ref,
-      name: releaseInformation.title,
-      body: context.event.pull_request.body ?? undefined,
-      discussion_category_name: context.config.discussionCategoryName,
-      draft: true,
-      prerelease: releaseInformation.isPrerelease,
-      make_latest: context.config.makeLatest,
-    };
+    await createOrReplaceDraft(context, releaseInformation);
 
-    if (draftID !== null) {
-      await context.octokit.rest.repos.updateRelease({
-        ...commonParams,
-        release_id: draftID,
-      });
-    } else {
-      await context.octokit.rest.repos.createRelease({
-        ...commonParams,
-        generate_release_notes: context.config.generateReleaseNotes,
-      });
-    }
-
-    core.setOutput("success", true);
+    setUpdated();
   } catch (error) {
     core.setFailed(error instanceof Error ? error : "Fatal error.");
   }
