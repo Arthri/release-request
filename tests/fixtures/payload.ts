@@ -13,7 +13,7 @@ export const defaultPayload: Readonly<Partial<PullRequestEvent>> = {
   number: pullRequestNumber,
   pull_request: {
     number: pullRequestNumber,
-    title: "Release: v1.0.0",
+    title: "Release v1.0.0",
     state: "open",
     merged: false,
     author_association: "OWNER",

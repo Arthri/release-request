@@ -67,7 +67,7 @@ export async function extract(context: Context): Promise<ReleaseInformation> {
   core.setOutput("release-tag", tag);
   core.setOutput("release-title", name);
   core.setOutput("is-prerelease", isPrerelease);
-  return { tag, title, isPrerelease };
+  return { tag, title: name, isPrerelease };
 }
 
 async function getDraftReleaseID(

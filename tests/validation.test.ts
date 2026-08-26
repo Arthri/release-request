@@ -4,7 +4,7 @@ import { run } from "../src/index";
 import { expect, it, vi } from "vitest";
 import { messages } from "./fixtures/logging";
 import { context } from "./fixtures/context";
-import { octokit } from "./fixtures/octokit";
+import { octokit, octokitRest } from "./fixtures/octokit";
 import { payload } from "./fixtures/payload";
 import { Repository } from "@octokit/webhooks-types";
 import { expectedOutputs } from "./fixtures/io";
@@ -53,9 +53,8 @@ it("should do nothing on pull requests not labeled as release requests", async (
 });
 
 it.for([
-  // TODO
-  // ["COLLABORATOR", true],
-  // ["OWNER", true],
+  ["COLLABORATOR", true],
+  ["OWNER", true],
   ["CONTRIBUTOR", false],
   ["FIRST_TIMER", false],
   ["FIRST_TIME_CONTRIBUTOR", false],
@@ -65,10 +64,44 @@ it.for([
 ] as const)(
   "should only allow release requests from owners and collaborators",
   async ([association, successful]) => {
+    const restSpy = vi.spyOn(octokit, "rest", "get");
+
     payload.pull_request.author_association = association;
 
     if (successful) {
-      throw new Error("todo");
+      const getReleaseByTagSpy = vi
+        .spyOn(octokitRest.repos, "getReleaseByTag")
+        .mockImplementationOnce(async (params) => {
+          if (params?.tag === "v1.0.0") {
+            return { status: 404, data: { draft: false } };
+          }
+        });
+
+      const createReleaseSpy = vi
+        .spyOn(octokitRest.repos, "createRelease")
+        .mockReturnValueOnce(Promise.resolve() as any); // eslint-disable-line @typescript-eslint/no-explicit-any
+
+      await run();
+
+      expect(getReleaseByTagSpy).toHaveBeenCalledExactlyOnceWith({
+        owner: "Arthri",
+        repo: "release-request",
+        tag: "v1.0.0",
+      });
+
+      expect(createReleaseSpy).toHaveBeenCalledExactlyOnceWith({
+        owner: "Arthri",
+        repo: "release-request",
+        tag_name: "v1.0.0",
+        target_commitish: "master",
+        name: undefined,
+        body: "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Praesent eu nisi eget mi rutrum scelerisque. Nunc ultricies leo sit amet elit dictum, vitae pretium massa porta. Duis id tempor mi, a consectetur sapien. Sed imperdiet euismod neque, sit amet maximus leo luctus eget. Donec at semper nulla, id semper mauris. Quisque tristique, urna non blandit aliquet, tellus lectus fringilla dolor, vitae maximus nibh mi id nisl. Aenean urna mauris, tempor ut elit vel, mollis tempor arcu. Integer consectetur purus eros.",
+        discussion_category_name: "",
+        draft: true,
+        prerelease: false,
+        make_latest: "legacy",
+        generate_release_notes: false,
+      });
     } else {
       messages.push({
         level: "error",
@@ -76,8 +109,6 @@ it.for([
           "Only collaborators or the repository owner may create release requests.",
         shouldComment: true,
       });
-
-      const restSpy = vi.spyOn(octokit, "rest", "get");
 
       await run();
 
