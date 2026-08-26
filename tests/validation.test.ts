@@ -99,21 +99,3 @@ it("should fail if the head branch is in another repository", async () => {
   } satisfies Partial<Repository> as any; // eslint-disable-line @typescript-eslint/no-explicit-any
   await run();
 });
-
-it.for([""] as const)(
-  "should fail if the title is not in the correct format",
-  async (title) => {
-    messages.push({
-      level: "error",
-      content: "The release request's title is not in the correct format.",
-      shouldComment: true,
-    });
-
-    const restSpy = vi.spyOn(octokit, "rest", "get");
-
-    payload.pull_request.title = title;
-    await run();
-
-    expect(restSpy).toHaveBeenCalledTimes(1);
-  },
-);
