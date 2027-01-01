@@ -6,10 +6,6 @@ inputs:
     default: ''
     description: Specifies the name of the category to create a discussion in when the release is published.
     required: false
-  draft:
-    default: 'true'
-    description: If true, the release created will be drafted rather than published.
-    required: false
   generate-release-notes:
     default: 'false'
     description: If true, the release name and notes will be generated if they were unspecified at the time of publish.
