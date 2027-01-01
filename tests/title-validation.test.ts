@@ -3,6 +3,7 @@ import { messages } from "./fixtures/logging";
 import { octokit, octokitRest } from "./fixtures/octokit";
 import { payload } from "./fixtures/payload";
 import { run } from "../src";
+import { expectedOutputs } from "./fixtures/io";
 
 it.for([
   "",
@@ -58,6 +59,8 @@ it.for([
   '%s -> should create a draft %s with the tag %s and the name "%s"',
   async ([title, release, tag, name]) => {
     payload.pull_request.title = title;
+
+    expectedOutputs.set("operation", "created");
 
     const getReleaseByTagSpy = vi
       .spyOn(octokitRest.repos, "getReleaseByTag")

@@ -69,6 +69,8 @@ it.for([
     payload.pull_request.author_association = association;
 
     if (successful) {
+      expectedOutputs.set("operation", "created");
+
       const getReleaseByTagSpy = vi
         .spyOn(octokitRest.repos, "getReleaseByTag")
         .mockImplementationOnce(async (params) => {
