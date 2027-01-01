@@ -1,7 +1,12 @@
 import * as github from "@actions/github";
-import { PullRequestEvent } from "@octokit/webhooks-types";
+import { components } from "@octokit/openapi-webhooks-types";
 import { Config, getConfig } from "./config.js";
 import { getOctokit } from "@actions/github";
+
+type PullRequestEvent = components["schemas"][Extract<
+  keyof components["schemas"],
+  `webhook-pull-request-${string}`
+>];
 
 export type Context = {
   config: Config;

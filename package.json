@@ -20,13 +20,13 @@
   "packageManager": "pnpm@10.25.0",
   "dependencies": {
     "@actions/core": "3.0.1",
-    "@actions/github": "9.1.1"
+    "@actions/github": "9.1.1",
+    "@octokit/openapi-webhooks-types": "12.2.0"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
     "@eslint/json": "2.1.2",
     "@eslint/markdown": "9.0.0",
-    "@octokit/webhooks-types": "7.6.1",
     "@rollup/plugin-commonjs": "29.1.2",
     "@rollup/plugin-node-resolve": "16.1.0",
     "@rollup/plugin-typescript": "12.4.0",
