@@ -51,6 +51,9 @@ importers:
       rollup:
         specifier: 5.0.2
         version: 5.0.2
+      tslib:
+        specifier: 2.9.1
+        version: 2.9.1
       typescript:
         specifier: 6.0.3
         version: 6.0.3
@@ -2761,8 +2764,7 @@ snapshots:
     dependencies:
       typescript: 6.0.3
 
-  tslib@2.9.1:
-    optional: true
+  tslib@2.9.1: {}
 
   tunnel@0.0.6: {}
 
