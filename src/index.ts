@@ -19,8 +19,6 @@ export async function run() {
 
     const releaseInformation = await extract(context);
     await createOrReplaceDraft(context, releaseInformation);
-
-    setUpdated();
   } catch (error) {
     core.setFailed(error instanceof Error ? error : "Fatal error.");
   }

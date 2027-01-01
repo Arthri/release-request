@@ -1,7 +1,7 @@
 import * as core from "@actions/core";
 import * as github from "@actions/github";
 import { Context } from "./context.js";
-import { setSkipped } from "./operation.js";
+import { setCreated, setSkipped, setUpdated } from "./operation.js";
 
 export async function shouldRun(context: Context) {
   const pullRequest = context.event.pull_request;
@@ -120,10 +120,12 @@ export async function createOrReplaceDraft(
       ...commonParams,
       release_id: draftID,
     });
+    setUpdated();
   } else {
     await context.octokit.rest.repos.createRelease({
       ...commonParams,
       generate_release_notes: context.config.generateReleaseNotes,
     });
+    setCreated();
   }
 }
