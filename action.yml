@@ -28,6 +28,10 @@ outputs:
     description: The tag of the release.
   release-title:
     description: The title of the release.
+  is-prerelease:
+    description: Whether or not the release is a prerelease.
+  operation:
+    description: The operation performed. "created" describes a newly-created release request, "updated" describes editing of a still-open release request, and "skipped" describes miscellaneous actions unrelated to release requests. The operation may be undefined, such as when errors occur.
 
 runs:
   using: 'node24'
