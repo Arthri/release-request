@@ -2,7 +2,6 @@ import * as core from "@actions/core";
 import * as github from "@actions/github";
 import { getContext } from "./context.js";
 import { extract, shouldRun, createOrReplaceDraft } from "./steps.js";
-import { setUpdated } from "./operation.js";
 
 export async function run() {
   try {
