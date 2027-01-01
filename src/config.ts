@@ -1,7 +1,7 @@
 import * as core from "@actions/core";
 
 export type Config = {
-  discussionCategoryName: string;
+  discussionCategoryName?: string;
   generateReleaseNotes: boolean;
   makeLatest?: "legacy" | "false" | "true";
   releaseRequestLabel: string;
@@ -23,8 +23,11 @@ function getMakeLatest() {
 }
 
 export function getConfig(): Config {
+  const discussionCategoryName = core.getInput("discussion-category-name");
+
   return {
-    discussionCategoryName: core.getInput("discussion-category-name") || "",
+    discussionCategoryName:
+      discussionCategoryName === "" ? undefined : discussionCategoryName,
     generateReleaseNotes:
       core.getBooleanInput("generate-release-notes") || false,
     makeLatest: getMakeLatest(),
