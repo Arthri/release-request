@@ -73,7 +73,7 @@ it.for([
         .spyOn(octokitRest.repos, "getReleaseByTag")
         .mockImplementationOnce(async (params) => {
           if (params?.tag === "v1.0.0") {
-            return { status: 404, data: { draft: false } };
+            return { status: 404 };
           }
         });
 
@@ -129,4 +129,44 @@ it("should fail if the head branch is in another repository", async () => {
     id: 634431332,
   } satisfies Partial<Repository> as any; // eslint-disable-line @typescript-eslint/no-explicit-any
   await run();
+});
+
+it("should fail if the tag already exists", async () => {
+  messages.push({
+    level: "error",
+    content: `A release for the tag v1.0.0 already exists.`,
+    shouldComment: true,
+  });
+
+  const getReleaseByTagSpy = vi
+    .spyOn(octokitRest.repos, "getReleaseByTag")
+    .mockImplementationOnce(async (params) => {
+      if (params?.tag === "v1.0.0") {
+        return {
+          status: 200,
+          data: {
+            id: 101850301,
+            tag_name: "v1.0.0",
+            target_commitish: "master",
+            name: "Core Release",
+            draft: false,
+            immutable: false,
+            prerelease: false,
+            created_at: "2023-05-04T10:28:21Z",
+            updated_at: "2023-05-04T10:33:43Z",
+            published_at: "2023-05-04T10:33:43Z",
+            assets: [],
+            body: null,
+          },
+        };
+      }
+    });
+
+  await run();
+
+  expect(getReleaseByTagSpy).toHaveBeenCalledExactlyOnceWith({
+    owner: "Arthri",
+    repo: "release-request",
+    tag: "v1.0.0",
+  });
 });

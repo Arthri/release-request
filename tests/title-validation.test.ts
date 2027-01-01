@@ -63,7 +63,7 @@ it.for([
       .spyOn(octokitRest.repos, "getReleaseByTag")
       .mockImplementationOnce(async (params) => {
         if (params?.tag === tag) {
-          return { status: 404, data: { draft: false } };
+          return { status: 404 };
         }
       });
 
