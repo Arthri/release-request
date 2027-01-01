@@ -1,0 +1,18 @@
+# Ignore everything by default
+*
+
+# Re-include directories so gitignore negation can match nested files
+!*/
+
+# Re-include JS/TS, JSX/TSX, and JSON
+!*.js
+!*.mjs
+!*.cjs
+!*.jsx
+!*.ts
+!*.mts
+!*.cts
+!*.tsx
+!*.json
+!*.jsonc
+!*.json5
