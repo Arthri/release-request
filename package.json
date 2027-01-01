@@ -17,7 +17,10 @@
   "keywords": [],
   "author": "",
   "license": "MIT-0",
-  "packageManager": "pnpm@10.25.0",
+  "packageManager": "pnpm@12.31.0",
+  "engines": {
+    "node": ">=24.0.0"
+  },
   "dependencies": {
     "@actions/core": "3.0.1",
     "@actions/github": "9.1.1",
