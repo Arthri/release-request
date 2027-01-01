@@ -181,3 +181,60 @@ it("should fail if the tag already exists", async () => {
     tag: "v1.0.0",
   });
 });
+
+it("should update if the release already exists", async () => {
+  expectedOutputs.set("release-tag", "v1.0.0");
+  expectedOutputs.set("release-title", undefined);
+  expectedOutputs.set("is-prerelease", false);
+  expectedOutputs.set("operation", "updated");
+
+  const getReleaseByTagSpy = vi
+    .spyOn(octokitRest.repos, "getReleaseByTag")
+    .mockImplementationOnce(async (params) => {
+      if (params?.tag === "v1.0.0") {
+        return {
+          status: 200,
+          data: {
+            id: 101850301,
+            tag_name: "v1.0.0",
+            target_commitish: "master",
+            name: "Core Release",
+            draft: true,
+            immutable: false,
+            prerelease: false,
+            created_at: "2023-05-04T10:28:21Z",
+            updated_at: "2023-05-04T10:33:43Z",
+            published_at: "2023-05-04T10:33:43Z",
+            assets: [],
+            body: null,
+          },
+        };
+      }
+    });
+
+  const updateReleaseSpy = vi
+    .spyOn(octokitRest.repos, "updateRelease")
+    .mockReturnValueOnce(Promise.resolve() as any); // eslint-disable-line @typescript-eslint/no-explicit-any
+
+  await run();
+
+  expect(getReleaseByTagSpy).toHaveBeenCalledExactlyOnceWith({
+    owner: "Arthri",
+    repo: "release-request",
+    tag: "v1.0.0",
+  });
+
+  expect(updateReleaseSpy).toHaveBeenCalledExactlyOnceWith({
+    owner: "Arthri",
+    repo: "release-request",
+    tag_name: "v1.0.0",
+    target_commitish: "master",
+    name: undefined,
+    body: "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Praesent eu nisi eget mi rutrum scelerisque. Nunc ultricies leo sit amet elit dictum, vitae pretium massa porta. Duis id tempor mi, a consectetur sapien. Sed imperdiet euismod neque, sit amet maximus leo luctus eget. Donec at semper nulla, id semper mauris. Quisque tristique, urna non blandit aliquet, tellus lectus fringilla dolor, vitae maximus nibh mi id nisl. Aenean urna mauris, tempor ut elit vel, mollis tempor arcu. Integer consectetur purus eros.",
+    discussion_category_name: undefined,
+    draft: true,
+    prerelease: false,
+    make_latest: "legacy",
+    release_id: 101850301,
+  });
+});
