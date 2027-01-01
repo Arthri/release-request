@@ -29,6 +29,7 @@
     "@eslint/markdown": "9.0.0",
     "@rollup/plugin-commonjs": "29.1.2",
     "@rollup/plugin-node-resolve": "16.1.0",
+    "@rollup/plugin-terser": "1.1.0",
     "@rollup/plugin-typescript": "12.4.0",
     "@types/node": "26.6.12",
     "eslint": "10.17.0",
