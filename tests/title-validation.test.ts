@@ -60,6 +60,9 @@ it.for([
   async ([title, release, tag, name]) => {
     payload.pull_request.title = title;
 
+    expectedOutputs.set("release-tag", tag);
+    expectedOutputs.set("release-title", name);
+    expectedOutputs.set("is-prerelease", release === "prerelease");
     expectedOutputs.set("operation", "created");
 
     const getReleaseByTagSpy = vi
@@ -89,7 +92,7 @@ it.for([
       target_commitish: "master",
       name: name,
       body: "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Praesent eu nisi eget mi rutrum scelerisque. Nunc ultricies leo sit amet elit dictum, vitae pretium massa porta. Duis id tempor mi, a consectetur sapien. Sed imperdiet euismod neque, sit amet maximus leo luctus eget. Donec at semper nulla, id semper mauris. Quisque tristique, urna non blandit aliquet, tellus lectus fringilla dolor, vitae maximus nibh mi id nisl. Aenean urna mauris, tempor ut elit vel, mollis tempor arcu. Integer consectetur purus eros.",
-      discussion_category_name: "",
+      discussion_category_name: undefined,
       draft: true,
       prerelease: release === "prerelease",
       make_latest: "legacy",

@@ -25,6 +25,7 @@ it.for(["edited", "labeled", "unlabeled"] as const)(
       level: "info",
       content: "Pull request is closed. Nothing to do.",
     });
+
     expectedOutputs.set("operation", "skipped");
 
     const restSpy = vi.spyOn(octokit, "rest", "get");
@@ -42,6 +43,7 @@ it("should do nothing on pull requests not labeled as release requests", async (
     level: "info",
     content: "Pull request is not a release request. Nothing to do.",
   });
+
   expectedOutputs.set("operation", "skipped");
 
   const restSpy = vi.spyOn(octokit, "rest", "get");
@@ -69,6 +71,9 @@ it.for([
     payload.pull_request.author_association = association;
 
     if (successful) {
+      expectedOutputs.set("release-tag", "v1.0.0");
+      expectedOutputs.set("release-title", undefined);
+      expectedOutputs.set("is-prerelease", false);
       expectedOutputs.set("operation", "created");
 
       const getReleaseByTagSpy = vi
@@ -98,7 +103,7 @@ it.for([
         target_commitish: "master",
         name: undefined,
         body: "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Praesent eu nisi eget mi rutrum scelerisque. Nunc ultricies leo sit amet elit dictum, vitae pretium massa porta. Duis id tempor mi, a consectetur sapien. Sed imperdiet euismod neque, sit amet maximus leo luctus eget. Donec at semper nulla, id semper mauris. Quisque tristique, urna non blandit aliquet, tellus lectus fringilla dolor, vitae maximus nibh mi id nisl. Aenean urna mauris, tempor ut elit vel, mollis tempor arcu. Integer consectetur purus eros.",
-        discussion_category_name: "",
+        discussion_category_name: undefined,
         draft: true,
         prerelease: false,
         make_latest: "legacy",
@@ -139,6 +144,10 @@ it("should fail if the tag already exists", async () => {
     content: `A release for the tag v1.0.0 already exists.`,
     shouldComment: true,
   });
+
+  expectedOutputs.set("release-tag", "v1.0.0");
+  expectedOutputs.set("release-title", undefined);
+  expectedOutputs.set("is-prerelease", false);
 
   const getReleaseByTagSpy = vi
     .spyOn(octokitRest.repos, "getReleaseByTag")

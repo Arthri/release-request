@@ -28,5 +28,5 @@ beforeEach(() => {
 });
 
 afterEach(() => {
-  expect(outputs).equal(expectedOutputs);
+  expect(outputs).toEqual(expectedOutputs);
 });
