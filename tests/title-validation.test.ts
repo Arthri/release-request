@@ -1,29 +1,34 @@
 import { expect, it, vi } from "vitest";
 import { messages } from "./fixtures/logging";
-import { octokit } from "./fixtures/octokit";
+import { octokit, octokitRest } from "./fixtures/octokit";
 import { payload } from "./fixtures/payload";
 import { run } from "../src";
 
 it.for([
   "",
-  "rELeaSe: v1.1.0",
-  "prERelEasE: v1.0.0",
-  "Pre-release: v1.0.0",
-  "Release: 1.0.0",
-  "Release: v1",
-  "Release: v1.0.0-?",
-  "Release: v1.0.0a",
-  "Release: v1.0b.0",
-  "Release: v1c.0.0",
-  "Release: v1.0.0.0d",
-  "Release: v1.0.0  | title",
-  "Release: v1.0.0 |  title",
-  "Release: v1.0.0 |title",
-  "Release: v1.0.0|title",
-  "Release: v1.0.0 |",
-  "Release: v1.0.0 | ",
+  "rELeaSe v1.1.0",
+  "prERelEasE v1.0.0",
+  "Pre-release v1.0.0",
+  "Release 1.0.0",
+  "Release v1",
+  "Release v1.0.0-?",
+  "Release v1.0.0a",
+  "Release v1.0b.0",
+  "Release v1c.0.0",
+  "Release v1.0.0.0d",
+  "Release v1.0.0 |",
+  "Release v1.0.0| ",
+  "Release v1.0.0 | ",
+  "Release v1.0.0 |                                      ",
+  "Release v1.0.0\t|",
+  "Release v1.0.0|\t",
+  "Release v1.0.0\t|\t",
+  "Release v1.0.0\t|\t\t\t\t\t",
+  "Release v1.0.0| release\ttitle",
+  "Release  v1.0.0",
+  "Release: v1.0.0",
 ] as const)(
-  "should fail if the title is not in the correct format",
+  'should fail because "%s" is not in the correct format.',
   async (title) => {
     messages.push({
       level: "error",
@@ -37,5 +42,55 @@ it.for([
     await run();
 
     expect(restSpy).toHaveBeenCalledTimes(1);
+  },
+);
+
+it.for([
+  ["Release v1.0.0", "release", "v1.0.0", undefined],
+  ["Release v1.0.0 | title", "release", "v1.0.0", "title"],
+  ["Release v1.0.0.0", "release", "v1.0.0.0", undefined],
+  ["Release v1.0.0  | title", "release", "v1.0.0", "title"],
+  ["Release v1.0.0 |  title", "release", "v1.0.0", "title"],
+  ["Release v1.0.0 |title", "release", "v1.0.0", "title"],
+  ["Release v1.0.0|title", "release", "v1.0.0", "title"],
+  ["Prerelease v1.0.0|title", "prerelease", "v1.0.0", "title"],
+] as const)(
+  '%s -> should create a draft %s with the tag %s and the name "%s"',
+  async ([title, release, tag, name]) => {
+    payload.pull_request.title = title;
+
+    const getReleaseByTagSpy = vi
+      .spyOn(octokitRest.repos, "getReleaseByTag")
+      .mockImplementationOnce(async (params) => {
+        if (params?.tag === tag) {
+          return { status: 404, data: { draft: false } };
+        }
+      });
+
+    const createReleaseSpy = vi
+      .spyOn(octokitRest.repos, "createRelease")
+      .mockReturnValueOnce(Promise.resolve() as any); // eslint-disable-line @typescript-eslint/no-explicit-any
+
+    await run();
+
+    expect(getReleaseByTagSpy).toHaveBeenCalledExactlyOnceWith({
+      owner: "Arthri",
+      repo: "release-request",
+      tag: tag,
+    });
+
+    expect(createReleaseSpy).toHaveBeenCalledExactlyOnceWith({
+      owner: "Arthri",
+      repo: "release-request",
+      tag_name: tag,
+      target_commitish: "master",
+      name: name,
+      body: "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Praesent eu nisi eget mi rutrum scelerisque. Nunc ultricies leo sit amet elit dictum, vitae pretium massa porta. Duis id tempor mi, a consectetur sapien. Sed imperdiet euismod neque, sit amet maximus leo luctus eget. Donec at semper nulla, id semper mauris. Quisque tristique, urna non blandit aliquet, tellus lectus fringilla dolor, vitae maximus nibh mi id nisl. Aenean urna mauris, tempor ut elit vel, mollis tempor arcu. Integer consectetur purus eros.",
+      discussion_category_name: "",
+      draft: true,
+      prerelease: release === "prerelease",
+      make_latest: "legacy",
+      generate_release_notes: false,
+    });
   },
 );

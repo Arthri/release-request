@@ -54,7 +54,7 @@ type ReleaseInformation = {
 export async function extract(context: Context): Promise<ReleaseInformation> {
   const title = context.event.pull_request.title;
   const match = title.match(
-    /^(?:Prer|R)elease (v[0-9]+(?:\.[0-9]+){1,3}(?:-[a-zA-Z0-9_]+)?)(?: \| (.+))?$/,
+    /^(?:Prer|R)elease (v[0-9]+(?:\.[0-9]+){1,3}(?:-[a-zA-Z0-9_]+)?)(?: *\| *((?:\S+ *)+))?$/,
   );
   const isPrerelease = title.startsWith("Pre");
   if (match === null) {
