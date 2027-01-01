@@ -9,11 +9,13 @@ on:
       - opened
       - unlabeled
     branches:
-      - master
+      - dev
 
 jobs:
   handle:
+    runs-on: ubuntu-latest
     permissions:
       contents: write
       pull-requests: write
-    uses: ./.github/workflows/i.yml
+    steps:
+      - uses: $/
