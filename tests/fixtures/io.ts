@@ -1,6 +1,5 @@
 import * as core from "@actions/core";
-import { afterEach } from "node:test";
-import { beforeEach, expect, vi } from "vitest";
+import { beforeEach, afterEach, expect, vi } from "vitest";
 
 export const defaultInputs: Readonly<Record<string, string>> = {
   token: "PLACEHOLDER_TOKEN",
